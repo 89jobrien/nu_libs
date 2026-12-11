@@ -4,4 +4,4 @@ mod pi_approximator;
 #[cfg(test)]
 mod tests;
 
-pub use pi_approximator::{Leibniz, MonteCarlo, PiApproximator};
+pub use pi_approximator::{benchmark, Leibniz, MonteCarlo, PiApproximator};

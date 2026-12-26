@@ -2,7 +2,7 @@
 # Requires: gkg server running on localhost:27495
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/gkg/mod.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/gkg/mod.nu *
 #
 # Commands:
 #   gkg index       — index a repo

@@ -5,7 +5,7 @@
 # Replaces: enrich-sarif.nu (one-off in /tmp)
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/rust/enrich-sarif.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/rust/enrich-sarif.nu *
 #   enrich-sarif /tmp/rustqual-raw.sarif.json
 #   enrich-sarif /tmp/rustqual-raw.sarif.json --out .ctx/findings.sarif.json
 #   enrich-sarif /tmp/rustqual-raw.sarif.json --filter-category complexity

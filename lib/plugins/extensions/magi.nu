@@ -2,7 +2,7 @@
 # Requires: uv, magi repo at $env.MAGI_DIR (default ~/dev/magi)
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/extensions/magi.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/extensions/magi.nu *
 
 export-env {
     if "MAGI_DIR" not-in $env {

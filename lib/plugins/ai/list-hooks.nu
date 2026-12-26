@@ -8,7 +8,7 @@
 #   ~/.config/crs/plugins.d/   — crs hook plugin TOML definitions
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/ai/list-hooks.nu
+#   use /Users/joe/dev/nu_libs/lib/plugins/ai/list-hooks.nu
 #   list-hooks                      # search from ~
 #   list-hooks --root .             # search from cwd
 #   list-hooks --event PreToolUse   # filter by event

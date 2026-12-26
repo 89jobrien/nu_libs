@@ -89,11 +89,9 @@ export-env {
                 }
                 html => { $r }
                 _ => {
-                    $r
-                    | query web 'p, pre, div'
-                    | flatten
-                    | where { $in | str trim  | is-not-empty }
-                    | str join (char newline)
+                    # was `query web 'p, pre, div'` (nu_plugin_query, API varies by nu version);
+                    # now reuses the html2markdown converter so the file parses without the plugin.
+                    $r | ^($env.HTML_TO_MARKDOWN? | default 'html2markdown')
                 }
             }
         }

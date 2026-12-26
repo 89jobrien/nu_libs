@@ -6,7 +6,7 @@
 # add-suppressions.nu, fix_rustqual_todos.nu
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/rust/annotate.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/rust/annotate.nu *
 #   annotate-rust-lines --locations findings.json --comment "// TODO(rustqual/complexity): ..."
 #   annotate-rust-lines --locations findings.json --comment "// qual:allow(...)" --anchor before-test-attr
 #   annotate-rust-lines --locations findings.json --comment "// note" --anchor after-doc-block --dry-run

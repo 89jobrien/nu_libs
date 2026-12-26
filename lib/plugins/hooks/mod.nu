@@ -1,7 +1,7 @@
 # hooks — Claude Code hook I/O primitives
 #
 # Usage in hook scripts:
-#   use /Users/joe/dev/nu_libs/lib/hooks *
+#   use /Users/joe/dev/nu_libs/lib/plugins/hooks *
 #
 #   def main [] {
 #       let input = hook-stdin

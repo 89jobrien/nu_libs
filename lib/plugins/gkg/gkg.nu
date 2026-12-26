@@ -3,7 +3,7 @@
 # codebase stats, and .kgx wiki population.
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/gkg/mod.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/gkg/mod.nu *
 #
 # Requires: gkg server running (`gkg server start`)
 

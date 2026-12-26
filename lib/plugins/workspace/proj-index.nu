@@ -24,7 +24,7 @@
 # Requires: git, and (for descriptions) Cargo.toml / README.md / AGENTS.md.
 #
 # Usage:
-#   use ~/dev/nu_libs/lib/workspace/proj-index.nu *
+#   use ~/dev/nu_libs/lib/plugins/workspace/proj-index.nu *
 #
 #   proj-index                 # write ~/dev/PROJECTS.md from the include list
 #   proj-index --check         # exit 1 if PROJECTS.md is stale (for hooks/CI)

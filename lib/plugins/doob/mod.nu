@@ -1,7 +1,7 @@
 # doob — repo-local todo, note, search, and handoff helpers
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/doob/mod.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/doob/mod.nu *
 #
 # Commands:
 #   doob pending       — list pending todos for a project

@@ -5,7 +5,7 @@
 # Replaces: apply-ignore-reasons.nu (one-off in /tmp, giant if/else hardcoded to maestro)
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/rust/apply-ignore-reasons.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/rust/apply-ignore-reasons.nu *
 #   apply-ignore-reasons --rules .config/ignore-reasons.toml
 #   apply-ignore-reasons --rules .config/ignore-reasons.toml --dry-run
 #   list-unmatched-ignores --rules .config/ignore-reasons.toml

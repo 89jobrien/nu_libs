@@ -4,7 +4,7 @@
 # Requires `rg` (ripgrep) on PATH.
 #
 # Usage:
-#   use /Users/joe/dev/nu_libs/lib/rust/list-ignored-tests.nu *
+#   use /Users/joe/dev/nu_libs/lib/plugins/rust/list-ignored-tests.nu *
 #   list-ignored-tests                      # table output
 #   list-ignored-tests --root /path/to/ws   # explicit root
 #   list-ignored-tests --by-crate           # grouped markdown report

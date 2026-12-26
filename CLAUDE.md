@@ -9,6 +9,8 @@ repository.
 modules are sourced directly. There are no tests in the traditional sense; validation is done
 by loading modules in a live Nu session.
 
+`lib/` is a portable **core** plus opt-in **plugins** for external tooling (see "Plugins").
+
 ## Validating Nu Syntax
 
 ```nu
@@ -26,7 +28,7 @@ nu --no-config-file --no-std-lib --commands 'source scripts/file_cat.nu'
 
 ```text
 lib/
-  mod.nu          top-level re-export of all categories
+  mod.nu          re-export of the CORE categories only (plugins are not included)
   git/            branch age/cleanup, gone branches, hooks, bump-version, clone-all
   net/            SSH, sockets, remoting, HTTP request, netcat, proxy, SSL
   fs/             tree, file ops, disk, navigation (up/cdpath/autojump/zoxide)
@@ -34,13 +36,21 @@ lib/
   ui/             bar, progress meter, completions, aliases (bat/eza), clipboard, notify
   std/            Nu ecosystem: config, init, modules, deps, release tooling, dynamic loading
   task/           task runner, todo, history, bookmarks, just completions, hosts/path
-  rust/           cargo search, rust AST, coverage
-  doob/           doob wrappers for repo-scoped todos, search, notes, handoff sync
-  misc/           asciinema, zellij, rustic, rbw, website builder
-  hooks/          git hook helpers
   sys/            macOS system inspection: process memory, swap pressure, disk bloat
+  plugins/        the `plugins` wrapper (mod.nu) plus the bundled plugins below
+
+lib/plugins/<name>/   bundled plugins, each with plugin.toml + mod.nu, off by default
+  doob/           doob wrappers for repo-scoped todos, search, notes, handoff sync
+  gkg/            gkg code-graph client (needs the gkg binary)
+  kgx/            .kgx wiki helpers (needs the kgx binary)
+  hooks/          git hook helpers
+  rust/           cargo search, rust AST, coverage, taskit release
+  misc/           asciinema, zellij, rustic (disabled), rbw, website builder
   workspace/      multi-repo workspace introspection (proj-index)
   ai/             LLM agent primitives (vendored from ai_nu — see below)
+  extensions/     manual-only extras
+
+crates/nuplug/    Rust crate: generates the plugin loader (see "Plugins")
 
 scripts/          Standalone scripts — contain top-level executable code, NOT safe to `use`
 ```
@@ -50,7 +60,7 @@ Each category has a `mod.nu` that re-exports all files in that directory. Load a
 ```nu
 use lib/git *            # load whole git category
 use lib/data/typeof.nu * # load single file
-use lib/mod.nu *         # load everything (slow, may conflict)
+use lib/mod.nu *         # load all core categories (slow, may conflict); no plugins
 ```
 
 ### Files with `export def main` — load by file path, not glob
@@ -91,6 +101,26 @@ five resolve.
 | `lib/task/task.nu`              | `task` (lists task commands)  |
 | `lib/ui/pick.nu`                | `pick` (fuzzy-select wrapper) |
 | `lib/task/bm.nu`                | `bm` (bookmark help)          |
+
+## Plugins
+
+External-tooling modules live under `lib/plugins/<name>/` and are off by default.
+Nu `use` is parse-time, so they cannot be discovered at runtime: a Rust generator,
+`nuplug`, writes a loader with literal absolute `use` lines.
+
+- **Manifest**: `lib/plugins/<name>/plugin.toml` (`name`, `summary`, optional `platforms`,
+  `entry`, and `[requires] bins/env`). `env` holds variable names only, never values.
+  List only binaries the whole plugin needs: an unmet requirement skips the plugin.
+- **Config**: `<nu config dir>/nu_libs.toml` (local, untracked): `enable = [...]` and an
+  optional `[external]` table of `name = dir` for plugins outside the repo.
+- **Loader**: `<nu config dir>/autoload/nu_libs-plugins.nu`, generated, never in the repo.
+- **Commands**: `plugins sync|check|list` (from `lib/plugins/mod.nu`; `--strict` fails on
+  any skipped plugin). Re-run `plugins sync` after enabling a plugin or moving the checkout.
+- **Binary**: `taskit install --path crates/nuplug`. There is no Nu fallback; core never
+  depends on it.
+- Breaking change: `use lib/mod.nu *` no longer provides plugin commands.
+
+Details: `docs/plugins.md`. Validate with `nu --no-config-file lib/plugins/validate-load.nu`.
 
 ## Command shadowing hazard
 
@@ -133,10 +163,11 @@ Validate with `nu --no-config-file lib/sys/validate.nu` (by file path) and
 covers the classifier and the disk pipeline against a synthetic fixture. See the
 `sys-usage` skill.
 
-## lib/ai Architecture
+## lib/plugins/ai Architecture
 
-`lib/ai/` is a vendored copy of the `ai_nu` repo (previously a git submodule). Do not treat
-it as a submodule — edit files directly.
+`lib/plugins/ai/` is a vendored copy of the `ai_nu` repo (previously a git submodule). Do
+not treat it as a submodule — edit files directly. It is a plugin: enable it with
+`plugins sync` (add `ai` to `enable` in `nu_libs.toml`).
 
 Key layers:
 
@@ -164,8 +195,8 @@ Key layers:
 
 See `docs/plans/2026-06-09-baml-agent-daemon.md`. The design replaces the Nu-driven HTTP
 loop with a persistent Rust daemon (`nu-ai-daemon`) that owns multi-turn tool loops. Nu
-becomes a tool executor via MCP. The Nu-side wrapper will live at `lib/ai/clients/baml.nu`.
-This is in design phase — `lib/ai/clients/baml.nu` does not yet exist.
+becomes a tool executor via MCP. The Nu-side wrapper will live at `lib/plugins/ai/clients/baml.nu`.
+This is in design phase — `lib/plugins/ai/clients/baml.nu` does not yet exist.
 
 ## Nu Conventions
 

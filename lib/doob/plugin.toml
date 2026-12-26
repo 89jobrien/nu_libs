@@ -1,0 +1,6 @@
+name    = "doob"
+summary = "doob wrappers for repo-scoped todos, search, notes and handoff sync"
+
+[requires]
+bins = ["doob"]
+env  = []

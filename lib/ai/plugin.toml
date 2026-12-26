@@ -1,0 +1,6 @@
+name    = "ai"
+summary = "LLM agent primitives (vendored from ai_nu)"
+
+[requires]
+bins = []
+env  = []

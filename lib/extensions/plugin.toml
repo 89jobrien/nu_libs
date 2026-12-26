@@ -1,0 +1,6 @@
+name    = "extensions"
+summary = "wrappers for external project repos on disk"
+
+[requires]
+bins = []
+env  = []

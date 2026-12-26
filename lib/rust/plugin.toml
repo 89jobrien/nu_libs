@@ -1,0 +1,6 @@
+name    = "rust"
+summary = "cargo search, rust AST, coverage, taskit release helpers"
+
+[requires]
+bins = []
+env  = []

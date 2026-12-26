@@ -1,0 +1,6 @@
+name    = "hooks"
+summary = "git hook helpers"
+
+[requires]
+bins = []
+env  = []

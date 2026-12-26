@@ -1,0 +1,6 @@
+name    = "misc"
+summary = "asciinema, zellij, rustic, rbw, website builder"
+
+[requires]
+bins = []
+env  = []

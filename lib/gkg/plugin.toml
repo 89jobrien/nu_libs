@@ -1,0 +1,6 @@
+name    = "gkg"
+summary = "gkg code-graph client (needs the local gkg server)"
+
+[requires]
+bins = ["gkg"]
+env  = []

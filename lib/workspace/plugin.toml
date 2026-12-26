@@ -1,0 +1,6 @@
+name    = "workspace"
+summary = "multi-repo workspace introspection (proj-index)"
+
+[requires]
+bins = []
+env  = []

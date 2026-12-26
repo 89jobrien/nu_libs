@@ -28,7 +28,7 @@ export def --env sync-direnv [] {
 }
 
 # [nu_lib] Run go with GOBIN defaulting to ~/go/bin
-export def go [...args: string] {
+export def --wrapped go [...args: string] {
     let gobin = ($env.GOBIN? | default ($env.HOME | path join "go/bin"))
     with-env { GOBIN: $gobin } { ^go ...$args }
 }
@@ -40,7 +40,7 @@ export def klogs [pattern: string = "."] {
 }
 
 # [nu_lib] Run git using the gh CLI as the credential helper
-export def _git_gh [
+export def --wrapped _git_gh [
     --gh-bin: string = "gh"
     ...args: string
 ] {

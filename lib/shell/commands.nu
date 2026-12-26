@@ -46,3 +46,71 @@ export def --wrapped _git_gh [
 ] {
     ^git -c credential.helper= -c $"credential.helper=!($gh_bin) auth git-credential" ...$args
 }
+
+# [nu_lib] Browse navi .cheat files as `description -> command`, optionally filtered
+export def cheat [
+    filter?: string                # case-insensitive match on tag, description or command
+    --dir(-d): string              # cheat directory (default ~/.local/share/navi/cheats/personal)
+] {
+    let cheats_dir = ($dir | default ($env.HOME | path join ".local/share/navi/cheats/personal"))
+
+    if not ($cheats_dir | path exists) {
+        print $"(ansi yellow)No cheat directory at ($cheats_dir).(ansi reset)"
+        return
+    }
+
+    let files = (ls $cheats_dir | where name =~ '\.cheat$' | get name | sort)
+
+    # navi .cheat format:
+    #   % tag1, tag2   section header (tags)
+    #   # description  entry description
+    #   command        the command
+    let rows = (
+        $files | each {|file|
+            mut tags = ($file | path basename | str replace ".cheat" "")
+            mut desc = ""
+            mut results = []
+
+            for line in (open $file | lines) {
+                let t = ($line | str trim)
+                if ($t | str starts-with "% ") {
+                    $tags = ($t | str replace "% " "" | str trim)
+                } else if ($t | str starts-with "# ") {
+                    $desc = ($t | str replace "# " "" | str trim)
+                } else if ($t | is-not-empty) and not ($t | str starts-with ";") {
+                    $results ++= [{ tags: $tags, description: $desc, command: $t }]
+                    $desc = ""
+                }
+            }
+            $results
+        }
+        | flatten
+    )
+
+    let filtered = if ($filter | default "" | is-empty) {
+        $rows
+    } else {
+        let f = ($filter | str lowercase)
+        $rows | where {|r|
+            [
+                ($r.tags | str lowercase | str contains $f)
+                ($r.description | str lowercase | str contains $f)
+                ($r.command | str lowercase | str contains $f)
+            ] | any { $in }
+        }
+    }
+
+    if ($filtered | is-empty) {
+        print $"(ansi yellow)No matches for '($filter)'.(ansi reset)"
+        return
+    }
+
+    for sec in ($filtered | get tags | uniq) {
+        print $"(ansi cyan_bold)── ($sec) ──(ansi reset)"
+        $filtered | where tags == $sec | each {|r|
+            print $"  (ansi green)($r.description)(ansi reset)"
+            print $"    (ansi dark_gray)($r.command)(ansi reset)"
+        }
+        print ""
+    }
+}

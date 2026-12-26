@@ -1,0 +1,22 @@
+name: validate
+
+on:
+  push:
+    paths:
+      - "lib/**"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "lib/**"
+      - ".github/workflows/validate.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hustcer/setup-nu@v3
+        with:
+          version: "0.117.0"
+      - name: Verify commands behave
+        run: nu --no-config-file lib/validate/run.nu

@@ -3,3 +3,4 @@
 pub mod error;
 pub mod host;
 pub mod manifest;
+pub mod resolve;

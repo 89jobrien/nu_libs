@@ -2,5 +2,6 @@
 
 pub mod error;
 pub mod host;
+pub mod loader;
 pub mod manifest;
 pub mod resolve;

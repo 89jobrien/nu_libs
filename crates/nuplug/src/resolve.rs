@@ -127,7 +127,7 @@ fn report_for(host: &dyn Host, name: &str, found: Option<&Found>) -> PluginRepor
 fn unmet(host: &dyn Host, m: &Manifest) -> Option<SkipReason> {
     if let Some(platforms) = &m.platforms {
         let os = host.os();
-        if !platforms.is_empty() && !platforms.iter().any(|p| *p == os) {
+        if !platforms.is_empty() && !platforms.contains(&os) {
             return Some(SkipReason::PlatformMismatch { host: os });
         }
     }

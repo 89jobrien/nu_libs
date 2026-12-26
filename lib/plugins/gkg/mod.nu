@@ -1,4 +1,4 @@
-# gkg — Knowledge Graph and .kgx wiki helpers
+# gkg — Knowledge Graph helpers
 # Requires: gkg server running on localhost:27495
 #
 # Usage:
@@ -10,11 +10,7 @@
 #   gkg search      — search symbols in the graph
 #   gkg status      — check server reachability and index status
 #   gkg list-defs   — list definitions (optionally filtered by type)
-#   kgx list        — list .kgx wiki entries
-#   kgx read        — read a single wiki entry
-#   kgx write       — write a wiki entry (creates or overwrites)
-#   kgx reindex     — rebuild .kgx/wiki/index.md from disk
-#   kgx verify      — check that expected slugs exist in .kgx/wiki/
+#
+# The .kgx wiki helpers live in the separate `kgx` plugin.
 
 export use ./gkg.nu *
-export use ./kgx.nu *

@@ -1,0 +1,6 @@
+name    = "kgx"
+summary = "kgx .kgx wiki helpers (list, read, write, reindex, verify)"
+
+[requires]
+bins = ["kgx"]
+env  = []

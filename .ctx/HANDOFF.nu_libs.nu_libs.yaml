@@ -1,6 +1,6 @@
 project: nu_libs
 id: nu_libs
-updated: 2026-08-23
+updated: 20261207.184532
 items:
 - id: '3'
   doob_uuid: null
@@ -31,6 +31,10 @@ items:
   completed: null
   extra: []
 log:
+- date: 20261207.184532
+  summary: "Added reusable nu_libs shell commands and registered the new lib/shell module."
+  commits: []
+  session: 5
 - date: 20260823::session-end
   summary: "Session-end handoff: 1 commit since 2026-08-06 (docs: description comments). Uncommitted: README.md update for taskit-release export, to-number-format.nu bug fix (reduce enumerate handling), lib/rust/taskit-release.nu new file (untracked). Main branch 4 commits ahead of origin/main."
   commits:

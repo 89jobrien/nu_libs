@@ -29,12 +29,13 @@ nu --no-config-file --no-std-lib --commands 'source scripts/file_cat.nu'
 ```text
 lib/
   mod.nu          re-export of the CORE categories only (plugins are not included)
-  git/            branch age/cleanup, gone branches, hooks, bump-version, clone-all
+  git/            branch age/cleanup, gone branches, hooks, bump-version, clone-all, gh-open (PR/issue overviews)
   net/            SSH, sockets, remoting, HTTP request, netcat, proxy, SSL
   fs/             tree, file ops, disk, navigation (up/cdpath/autojump/zoxide)
   data/           typeof, JSON schema, ini, env, number format, base64, indent, expand
-  ui/             bar, progress meter, completions, aliases (bat/eza), clipboard, notify
+  ui/             bar, progress meter, completions, aliases (bat/eza), clipboard, notify, rich (rich-table via nu-rich)
   std/            Nu ecosystem: config, init, modules, deps, release tooling, dynamic loading
+  shell/          portable shell helpers: mkcd, dirsize, env get/set, sync-direnv, go, klogs
   task/           task runner, todo, history, bookmarks, just completions, hosts/path
   sys/            macOS system inspection: process memory, swap pressure, disk bloat
   plugins/        the `plugins` wrapper (mod.nu) plus the bundled plugins below
@@ -51,6 +52,11 @@ lib/plugins/<name>/   bundled plugins, each with plugin.toml + mod.nu, off by de
   extensions/     manual-only extras
 
 crates/nuplug/    Rust crate: generates the plugin loader (see "Plugins")
+
+tools/nu-rich/    Rust crate (rich_rust): renders JSON records from stdin as a rich table.
+                  Standalone `[workspace]`, separate from the root `pi_toolset` package.
+                  Install with `taskit install --path tools/nu-rich`; `rich-table` falls back
+                  to the plain Nu table when the binary is absent.
 
 scripts/          Standalone scripts — contain top-level executable code, NOT safe to `use`
 ```

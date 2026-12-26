@@ -1,0 +1,17 @@
+[package]
+name = "nuplug"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Resolve nu_libs plugins and generate the Nushell loader"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+
+[workspace]

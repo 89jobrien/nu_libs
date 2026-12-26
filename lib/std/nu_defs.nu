@@ -154,7 +154,7 @@ export def gg [...search: string] {
 
 # [nu_lib] habitipy dailies done all (requires habitipy)
 export def hab-dailies-done [] {
-  let to_do = (habitipy dailies | grep ✖ | awk {print $1} | tr '.\n' ' ' | split row ' ' | into int)
+  let to_do = (habitipy dailies | grep ✖ | awk '{print $1}' | tr '.\n' ' ' | split row ' ' | into int)
   habitipy dailies done $to_do
 }
 
@@ -394,7 +394,7 @@ export def gnu-plot [
   let ylabel = if $n_cols == 1 {$name_cols | get 0} else {$name_cols | get 1}
   let xlabel = if $n_cols == 1 {""} else {$name_cols | get 0}
 
-  let title = if ($title | is-empty) {if $n_cols == 1 {$ylabel | str upcase} else {$"($ylabel) vs ($xlabel)"}} else {$title}
+  let title = if ($title | is-empty) {if $n_cols == 1 {$ylabel | str uppercase} else {$"($ylabel) vs ($xlabel)"}} else {$title}
 
   $x | to tsv | save data0.txt
   sed 1d data0.txt | save data.txt
@@ -489,17 +489,17 @@ export def group-list [
       {buf: $buf, ret: $ret, key: $key}
     }
   }
-  def loop [lst, buf=[], ret=[], key=''] {
+  def group-loop [lst, buf=[], ret=[], key=''] {
     if ($lst | is-empty) {
       {ret: $ret, buf: $buf, key: $key}
     } else {
       let v = ($lst | first)
       let obj = (make-group $v $buf $ret $key)
       let rest = ($lst | skip)
-      loop $rest $obj.buf $obj.ret $obj.key
+      group-loop $rest $obj.buf $obj.ret $obj.key
     }
   }
-  let obj = (loop $lst)
+  let obj = (group-loop $lst)
   let ret = $obj.ret
   let buf = $obj.buf
   let key = $obj.key

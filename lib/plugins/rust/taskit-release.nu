@@ -5,7 +5,7 @@
 #   3. generate CHANGELOG.md via git-cliff (falls back to git-cliff's default
 #      config if the project has no cliff.toml)
 #   4. commit + tag the release
-#   5. push --no-verify
+#   5. push (hooks run)
 #   6. create the GitHub release (taskit release)
 #   7. publish to crates.io (taskit publish)
 #   8. log it to .ctx/logs/releases.log
@@ -18,7 +18,7 @@
 # whether Cargo.toml contains a [workspace] table.
 #
 # Usage:
-#   use ~/dev/nu_libs/lib/rust/taskit-release.nu *
+#   use ~/dev/nu_libs/lib/plugins/rust/taskit-release.nu *
 #   taskit-release --dry-run    # print every step, run nothing irreversible
 #   taskit-release              # interactive — confirms before push/release/publish
 #   taskit-release --yes        # skip the confirmation prompt
@@ -104,8 +104,8 @@ export def main [--dry-run, --yes] {
     }
 
     if not $dry_run and not $yes {
-        let ok = (input $"About to commit, tag, push --no-verify, create a GitHub release, and publish to crates.io as ($tag). Continue? [y/N] ")
-        if ($ok | str downcase) != "y" {
+        let ok = (input $"About to commit, tag, push, create a GitHub release, and publish to crates.io as ($tag). Continue? [y/N] ")
+        if ($ok | str lowercase) != "y" {
             print "aborted."
             exit 1
         }
@@ -126,12 +126,12 @@ export def main [--dry-run, --yes] {
         ^git tag -a $tag -m $"Release ($tag)"
     }
 
-    print "== release: push --no-verify =="
+    print "== release: push =="
     if $dry_run {
-        print "  (dry-run) git push --no-verify && git push --no-verify --tags"
+        print "  (dry-run) git push && git push --tags"
     } else {
-        ^git push --no-verify
-        ^git push --no-verify --tags
+        ^git push
+        ^git push --tags
     }
 
     print $"== release: GitHub release ($tag) =="

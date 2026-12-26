@@ -10,3 +10,4 @@ export use ./bat-aliases.nu *
 export use ./eza-aliases.nu *
 export use ./clip.nu *
 export use ./notify.nu *
+export use ./rich.nu *

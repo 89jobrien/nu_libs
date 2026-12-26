@@ -9,3 +9,4 @@ export use ./git_gone.nu *
 export use ./clone-all.nu *
 # merged-branches.nu is a script (bare pipeline), use directly: use lib/git/merged-branches.nu
 export use ./git-hooks.nu *
+export use ./gh-open.nu *

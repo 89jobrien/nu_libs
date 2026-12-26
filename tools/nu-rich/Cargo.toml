@@ -1,0 +1,13 @@
+[package]
+name = "nu-rich"
+version = "0.1.0"
+edition = "2024"
+description = "Render JSON records from stdin as a rich terminal table (used by lib/ui/rich.nu)"
+license = "MIT OR Apache-2.0"
+
+# Standalone: keep this out of the unrelated root `pi_toolset` package.
+[workspace]
+
+[dependencies]
+rich_rust = "0.2"
+serde_json = { version = "1", features = ["preserve_order"] }

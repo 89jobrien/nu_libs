@@ -195,7 +195,10 @@ mod tests {
     #[test]
     fn enabled_when_requirements_met() {
         let host = FakeHost::new("macos", &["doob"], &["T"]);
-        let f = [found("doob", m("doob", Some(&["macos"]), &["doob"], &["T"]))];
+        let f = [found(
+            "doob",
+            m("doob", Some(&["macos"]), &["doob"], &["T"]),
+        )];
         let r = resolve(&host, &cfg(&["doob"]), &f);
         assert_eq!(r[0].status, PluginStatus::Enabled);
         assert!(r[0].note.is_empty());
@@ -265,7 +268,11 @@ mod tests {
             found("a", m("a", None, &[], &[])),
             found("b", m("b", None, &[], &[])),
         ];
-        let r = resolve(&FakeHost::new("linux", &[], &[]), &cfg(&["b", "a", "a"]), &f);
+        let r = resolve(
+            &FakeHost::new("linux", &[], &[]),
+            &cfg(&["b", "a", "a"]),
+            &f,
+        );
         let names: Vec<&str> = r.iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names, ["a", "b"]);
         assert!(!has_skips(&r));
@@ -273,7 +280,11 @@ mod tests {
 
     #[test]
     fn report_serializes_flat() {
-        let r = skipped("a", PathBuf::new(), SkipReason::MissingBin { name: "x".into() });
+        let r = skipped(
+            "a",
+            PathBuf::new(),
+            SkipReason::MissingBin { name: "x".into() },
+        );
         let v = serde_json::to_value(&r).unwrap();
         assert_eq!(v["state"], "skipped");
         assert_eq!(v["reason"]["kind"], "missing_bin");
@@ -286,7 +297,11 @@ mod tests {
         let repo = tmp.path();
         let bundled = repo.join("lib/plugins/doob");
         std::fs::create_dir_all(&bundled).unwrap();
-        std::fs::write(bundled.join("plugin.toml"), "name=\"doob\"\nsummary=\"b\"\n").unwrap();
+        std::fs::write(
+            bundled.join("plugin.toml"),
+            "name=\"doob\"\nsummary=\"b\"\n",
+        )
+        .unwrap();
         std::fs::create_dir_all(repo.join("lib/plugins/nomanifest")).unwrap();
         let ext = tmp.path().join("ext");
         std::fs::create_dir_all(&ext).unwrap();
@@ -297,7 +312,8 @@ mod tests {
         .unwrap();
         let mut c = cfg(&["doob"]);
         c.external.insert("doob".into(), ext.clone());
-        c.external.insert("broken".into(), tmp.path().join("missing"));
+        c.external
+            .insert("broken".into(), tmp.path().join("missing"));
         let found = discover(repo, &c);
         let doob = found.iter().find(|f| f.key == "doob").unwrap();
         assert_eq!(doob.dir, ext);

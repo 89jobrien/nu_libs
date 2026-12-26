@@ -53,7 +53,7 @@ export def "plugins sync" [
         error make {msg: "plugins sync --strict: some plugins were skipped; loader not written"}
     }
     let state = (if $r.report.loader_changed { "updated" } else { "unchanged" })
-    print $"loader ($state): ($r.report.loader_path) (open a new shell to pick it up)"
+    print $"loader ($state): ($r.report.loader_path) - open a new shell to pick it up"
 }
 
 # [nu_lib] Check enabled plugins against this host without writing anything

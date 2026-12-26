@@ -24,6 +24,10 @@
 #   sys-scan | sys-triage --idle-mb 1024 --fanout 40   # stricter
 #   sys-scan | sys-triage --only suspect
 
+def "nu-complete sys-triage only" [] {
+  ["suspect" "review" "fine"]
+}
+
 # [nu_lib] Classify scan records. Consumes a `sys-scan` record on stdin.
 export def main [
   --swap-warn: float = 80.0   # swap-used % that escalates the whole report
@@ -32,8 +36,9 @@ export def main [
   --fanout: int = 25          # process count at or above which fan-out is flagged
   --gap-ratio: float = 2.0    # phys/rss ratio at or above which = swap-bloated
   --gap-mb: float = 256.0     # minimum absolute gap MB, to keep small ratios quiet
-  --only: string = ""         # restrict output: suspect | review | fine
+  --only: string@"nu-complete sys-triage only" = "" # restrict output: suspect | review | fine
 ] {
+  if $nu.os-info.name != "macos" { error make {msg: "sys-* commands are macOS only"} }
   let scan = $in
   let groups = ($scan | get -o groups | default [])
   let ctx = ($scan | get -o ctx | default {})

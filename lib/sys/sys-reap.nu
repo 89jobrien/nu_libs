@@ -64,6 +64,7 @@ export def main [
   --wait-sec: int = 3        # pause between phases
   --dry-run                  # report the plan, signal nothing
 ] {
+  if $nu.os-info.name != "macos" { error make {msg: "sys-* commands are macOS only"} }
   let procs = (ps)
   let protect = (if $exclude_self { _self-ancestry } else { [] })
 

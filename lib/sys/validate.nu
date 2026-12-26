@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 # Validation for the sys category: load every module, confirm the expected
 # commands are exported, and smoke-test the read-only paths end to end.
-# Run with:  nu --no-config-file /Users/joe/dev/nu_libs/lib/sys/validate.nu
+# Run with:  nu --no-config-file lib/sys/validate.nu
 #
 # Gotchas this file works around, all hit while writing the category:
 #   - closures cannot mutate an outer `mut`, so `check` returns a bool and the
@@ -11,13 +11,17 @@
 #   - nesting $"..." inside $"..." does not parse
 
 # `use` requires literal paths, so no const interpolation here.
-use /Users/joe/dev/nu_libs/lib/sys/sys-scan.nu *
-use /Users/joe/dev/nu_libs/lib/sys/sys-triage.nu *
-use /Users/joe/dev/nu_libs/lib/sys/sys-reap.nu *
-use /Users/joe/dev/nu_libs/lib/sys/sys-disk.nu *
-use /Users/joe/dev/nu_libs/lib/sys/sys-audit.nu *
-use /Users/joe/dev/nu_libs/lib/sys/test-fixture.nu *
-use /Users/joe/dev/nu_libs/lib/sys/disk-classify.nu *
+use ./sys-scan.nu *
+use ./sys-triage.nu *
+use ./sys-reap.nu *
+use ./sys-disk.nu *
+use ./sys-audit.nu *
+use ./test-fixture.nu *
+use ./disk-classify.nu *
+
+# Resolved at runtime: `$env.FILE_PWD` is this script's directory.
+let sys_dir = $env.FILE_PWD
+let home_lib = ($nu.home-dir | path join "Library")
 
 def check [label: string, ok: bool] {
   # Keep the interpolation flat.
@@ -67,7 +71,7 @@ let opt_in = (sys-reap --pids [999999] --exclude-self --dry-run --escalate)
 $results = ($results | append (check "--escalate is what sets escalated" (($opt_in | get escalated) == true)))
 
 let reap_help = (
-  ^nu --no-config-file -c "use /Users/joe/dev/nu_libs/lib/sys/sys-reap.nu *; sys-reap --help"
+  ^nu --no-config-file -c $"use ($sys_dir)/sys-reap.nu *; sys-reap --help"
   | complete | get stdout
 )
 let esc_line = ($reap_help | lines | where {|l| $l | str contains "--escalate"} | first)
@@ -92,7 +96,7 @@ print "--- --only help names every category ---"
 # which is the one category that must never be deleted blind. `complete` only
 # wraps externals, so help text is captured from a nested nu process.
 let help_out = (
-  ^nu --no-config-file -c "use /Users/joe/dev/nu_libs/lib/sys/sys-disk.nu *; sys-disk --help"
+  ^nu --no-config-file -c $"use ($sys_dir)/sys-disk.nu *; sys-disk --help"
   | complete | get stdout
 )
 let only_line = ($help_out | lines | where {|l| $l | str contains "--only"} | first)
@@ -104,7 +108,7 @@ print "--- a missing root must not look like an empty tree ---"
 # indistinguishable from a real, genuinely empty directory, so a typo in --root
 # produced a confident, wrong answer.
 let missing = (
-  ^nu --no-config-file -c "use /Users/joe/dev/nu_libs/lib/sys/sys-disk.nu *; sys-disk --root /Users/joe/dev/NO_SUCH_DIR_XYZ --depth 1 --min-mb 1"
+  ^nu --no-config-file -c $"use ($sys_dir)/sys-disk.nu *; sys-disk --root /nonexistent/NO_SUCH_DIR_XYZ --depth 1 --min-mb 1"
   | complete
 )
 $results = ($results | append (check "missing root exits non-zero" (($missing.exit_code) != 0)))
@@ -116,7 +120,7 @@ print "--- unreadable paths are reported, not swallowed ---"
 # gdu/du print "Operation not permitted" to stderr for macOS TCC-protected
 # trees. Piping only stdout discarded them, so a scan could silently miss most
 # of ~/Library and still report a confident total. Every denial must surface.
-let denied = (sys-disk --root /Users/joe/Library/Containers --depth 1 --min-mb 0)
+let denied = (sys-disk --root ($home_lib | path join "Containers") --depth 1 --min-mb 0)
 $results = ($results | append (check "disk has a skipped key" ("skipped" in ($denied | columns))))
 $results = ($results | append (check "skipped is non-empty on a TCC tree" (($denied | get skipped | length) > 0)))
 $results = ($results | append (check "skipped rows name a path" (
@@ -126,9 +130,9 @@ $results = ($results | append (check "skipped rows name a path" (
 print "--- --exclude removes rows without touching the scan ---"
 # A home-wide run wants the TCC-heavy trees dropped up front, not carried
 # through the scan only to be filtered out of the report afterwards.
-let libs = (sys-disk --root /Users/joe/Library --depth 1 --min-mb 0)
+let libs = (sys-disk --root $home_lib --depth 1 --min-mb 0)
 $results = ($results | append (check "disk accepts --exclude" (($libs | get skipped) != null)))
-let pruned = (sys-disk --root /Users/joe/Library --depth 1 --min-mb 0 --exclude [Caches])
+let pruned = (sys-disk --root $home_lib --depth 1 --min-mb 0 --exclude [Caches])
 $results = ($results | append (check "excluded path is absent from entries" (
   ($pruned | get entries | where {|e| $e.path | str contains "Library/Caches"} | length) == 0
 )))
@@ -141,7 +145,7 @@ print "--- paths containing spaces survive parsing ---"
 # whitespace, so '/Users/joe/Library/Application Support' was truncated to
 # '/Users/joe/Library/Application'. That silently drops a large, real tree
 # from any home-wide report.
-let spaced = (sys-disk --root /Users/joe/Library --depth 1 --min-mb 0)
+let spaced = (sys-disk --root $home_lib --depth 1 --min-mb 0)
 $results = ($results | append (check "a spaced path is parsed intact" (
   $spaced | get entries | any {|e| $e.path | str ends-with "Library/Application Support"}
 )))
@@ -171,15 +175,15 @@ $results = ($results | append (check "audit never emits a dev-only category" (
 print "--- the never-deletes contract is documented ---"
 # The single most important property of both disk commands. If someone adds a
 # --delete flag without reading this, the guard is a comment nobody else sees.
-let audit_src = (open --raw /Users/joe/dev/nu_libs/lib/sys/sys-audit.nu)
+let audit_src = (open --raw ($sys_dir | path join "sys-audit.nu"))
 $results = ($results | append (check "sys-audit header says it never deletes" (
-  $audit_src | str downcase | str contains "never deletes"
+  $audit_src | str lowercase | str contains "never deletes"
 )))
 $results = ($results | append (check "sys-audit has no delete flag" (
   not ($audit_src | str contains "--delete")
 )))
 $results = ($results | append (check "sys-audit documents its cost" (
-  $audit_src | str downcase | str contains "costs real time"
+  $audit_src | str lowercase | str contains "costs real time"
 )))
 $results = ($results | append (check "sys-audit documents what it cannot see" (
   $audit_src | str contains "TCC"

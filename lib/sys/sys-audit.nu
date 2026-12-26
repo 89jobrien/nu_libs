@@ -43,6 +43,10 @@ def _excluded [path: string, patterns: list<string>] {
   $patterns | any {|x| $path | str contains $x}
 }
 
+def "nu-complete sys-audit only" [] {
+  category-names --profile "home"
+}
+
 # [nu_lib] Home-wide categorised disk report. Never deletes.
 export def main [
   --root: path                     # tree to scan; defaults to your home directory
@@ -50,10 +54,11 @@ export def main [
   --depth: int = 1                 # 1 = per top-level directory
   --top: int = 20                  # how many rows per category
   --min-mb: int = 100              # ignore entries below this size
-  --only: string = ""              # restrict: cache | rebuildable | vm | container | archive | media | appdata | source
+  --only: string@"nu-complete sys-audit only" = "" # restrict: cache | rebuildable | vm | container | archive | media | appdata | source
   --exclude: list<string> = [Library/Containers "Library/Application Support/CloudDocs" .minibox]
                                   # path substrings to drop from the report
 ] {
+  if $nu.os-info.name != "macos" { error make {msg: "sys-* commands are macOS only"} }
   # `const` cannot reference `$env`, so the home default is resolved at
   # runtime. The field is `home-dir` on nu 0.111; `home-path` looks plausible
   # but does not exist, and reading it fails only when --root is omitted.
@@ -94,7 +99,7 @@ export def main [
           | str replace --all --regex "'$" ''
           | str trim
         )
-        { path: $p, reason: ($m.why | str downcase) }
+        { path: $p, reason: ($m.why | str lowercase) }
       }
   )
 

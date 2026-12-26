@@ -32,7 +32,7 @@
 # bare number as MB silently inflates every K-row by 1024x, so the unit has to
 # be parsed and normalised.
 def _to-mb [num: float, unit: string] {
-  match ($unit | str upcase) {
+  match ($unit | str uppercase) {
     "K" => ($num / 1024.0)
     "M" => $num
     "G" => ($num * 1024.0)
@@ -156,7 +156,10 @@ export def main [
   --no-ctx                    # skip the machine-wide swap/pressure snapshot
   --min-mb: int = 1           # drop groups below this resident size
 ] {
-  let procs = (ps)
+  if $nu.os-info.name != "macos" { error make {msg: "sys-* commands are macOS only"} }
+  # `ps` reports `mem` as null for processes it cannot inspect (other users'
+  # or protected ones); `math sum` over a null column errors, so default to 0.
+  let procs = (ps | default 0b mem)
   let live = (_live-cpu)
 
   let groups = (

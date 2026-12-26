@@ -32,16 +32,24 @@ def _excluded [path: string, patterns: list<string>] {
   $patterns | any {|x| $path | str contains $x}
 }
 
+def "nu-complete sys-disk only" [] {
+  category-names --profile "dev"
+}
+
 # [nu_lib] Categorised disk report. Never deletes.
 export def main [
-  --root: path = "/Users/joe/dev"   # tree to scan
+  --root: path                      # tree to scan; defaults to ~/dev
   --depth: int = 1                  # 1 = per top-level project
   --top: int = 20                   # how many rows per category
   --min-mb: int = 100               # ignore entries below this size
-  --only: string = ""               # restrict: rebuildable | worktree | git | source
+  --only: string@"nu-complete sys-disk only" = "" # restrict: rebuildable | worktree | git | source
   --exclude: list<string> = [Library/Containers "Library/Application Support/CloudDocs"]
                                   # path substrings to drop from the report
 ] {
+  if $nu.os-info.name != "macos" { error make {msg: "sys-* commands are macOS only"} }
+  # `const` cannot reference `$env`, so the default is resolved at runtime.
+  let root = (if $root == null { $nu.home-dir | path join "dev" } else { $root })
+
   # A typo in --root used to produce a well-formed all-zero report, which is
   # indistinguishable from a genuinely empty tree. A report that claims to have
   # scanned something it never read is worse than no report.
@@ -88,7 +96,7 @@ export def main [
           | str replace --all --regex "'$" ''
           | str trim
         )
-        { path: $p, reason: ($m.why | str downcase) }
+        { path: $p, reason: ($m.why | str lowercase) }
       }
   )
 

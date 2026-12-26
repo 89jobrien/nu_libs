@@ -61,7 +61,9 @@ export def number-format [
         if $decimal_digits == 0 {
             ""
         } else {
-            $".($dec_part)" | fill -w ($decimal_digits + 1) -c '0' -a l
+            # `fill` only pads, so truncate to the requested digits first.
+            let kept = ($dec_part | str substring 0..<([($dec_part | str length) $decimal_digits] | math min))
+            $".($kept)" | fill -w ($decimal_digits + 1) -c '0' -a l
         }
     )
 

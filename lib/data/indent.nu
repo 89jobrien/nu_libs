@@ -1,21 +1,14 @@
 # [nu_lib] Parse piped-in indented lines into a nested record tree keyed by indent depth.
 export def parse-indent [] {
     let n = $in
-    mut pth = []
-    mut cur = []
+    # Stack of ancestors: each line's parents are the entries indented less than it.
+    mut stack = []
     mut r = {}
     for i in $n {
-        let s = $i | str trim
-        let c = $i | parse -r '^(?<i>\s+)' | get i.0? | default '' | str length
-        let ix = $cur | enumerate | where item == $c | get index | last
-        if ($ix | is-empty) {
-            $cur ++= [$c]
-            $pth ++= [$s]
-        } else {
-            $cur = $cur | slice ..($ix - 4) | append $c
-            $pth = $pth | slice ..($ix - 4) | append $s
-        }
-        $r = $r | upsert ($pth | into cell-path) {}
+        let s = ($i | str trim)
+        let c = ($i | parse -r '^(?<i>\s+)' | get i.0? | default '' | str length)
+        $stack = ($stack | where indent < $c | append {indent: $c, name: $s})
+        $r = ($r | upsert ($stack | get name | into cell-path) {})
     }
     $r
 }

@@ -16,20 +16,25 @@ const FEATURES = [settings keybindings hooks completions]
 
 # Identity of a hook value, used to drop duplicates across repeated applies.
 def hook-key [h: any]: [ nothing -> string ] {
-    let t = ($h | describe)
+    let t = ($h | describe --detailed | get type)
     if $t == "closure" {
         view source $h
-    } else if ($t | str starts-with "record") {
+    } else if $t == "record" {
         let c = ($h.code? | default "")
-        if ($c | describe) == "closure" { view source $c } else { $c | into string }
+        if ($c | describe) == "closure" { view source $c } else { $c | to nuon --serialize }
+    } else if $t == "string" {
+        $h
     } else {
-        $h | into string
+        # `into string` rejects records and lists; nuon renders any value.
+        $h | to nuon --serialize
     }
 }
 
 # Normalise a hook slot (null, single value or list) to a list.
 def as-list [v: any]: [ nothing -> list<any> ] {
-    if $v == null { [] } else if ($v | describe | str starts-with "list") { $v } else { [$v] }
+    if $v == null { return [] }
+    # A list of uniform records describes as `table<...>`, so match the detailed type.
+    if ($v | describe --detailed | get type) == "list" { $v } else { [$v] }
 }
 
 # Append `new` to `existing`, keeping the first occurrence of each hook.

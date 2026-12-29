@@ -11,5 +11,7 @@ export use ./from-env.nu *
 export use ./to-ini.nu *
 export use ./to-number-format.nu *
 export use ./base64_encode.nu *
+export use ./age.nu *
+export use ./sops.nu *
 export use ./indent.nu *
 export use ./sh.nu *

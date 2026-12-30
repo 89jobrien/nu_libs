@@ -10,7 +10,8 @@ lib/
   git/        Git helpers: log stats, branch age/cleanup, gone branches, hooks
   net/        Network: SSH, sockets, remoting, HTTP, netcat, proxy, SSL
   fs/         Filesystem: tree traversal, file ops, disk, navigation (up/cdpath/autojump/zoxide)
-  data/       Data transforms: typeof, JSON schema, ini, env, number format, base64, indent
+  data/       Data transforms: typeof, JSON schema, ini, env, number format, base64, indent, age/sops encryption
+  shell/      Shared interactive shell: apply (settings, keybindings, hooks, completions), vendor-init, opt-in aliases/session-guard/op-plugins
   ui/         UI/shell: bar, progress meter, completions, aliases (bat/eza), clipboard, notify
   std/        Nu ecosystem: config, init, modules, deps, release tooling, dynamic loading
   task/       Productivity: task runner, todo, history, bookmarks, just completions, hosts/path
@@ -115,3 +116,50 @@ Validate with `nu --no-config-file lib/sys/validate.nu`, and
 Note: `lib/task/task.nu` exports `kill` for pueue, which shadows nu's builtin
 `kill` and breaks any module that calls `kill` by name at parse time. Use
 `/bin/kill` with numeric signals, as `lib/sys/sys-reap.nu` does.
+
+## lib/shell — shared interactive shell
+
+Portable shell setup, applied from a thin local `config.nu`. Re-exported by
+`lib/mod.nu`; load on its own with `use lib/shell *`.
+
+```nu
+use /abs/path/to/nu_libs/lib/shell *
+shell apply --extra-pwd-hooks [$my_hook] --overrides {history: {max_size: 5000}}
+vendor-init --dry-run      # starship, zoxide, mise, atuin; missing tools are skipped
+```
+
+`shell apply` merges, in order: nushell defaults, shared settings, `--extra-*`,
+then `--overrides`. Anything the caller sets after `shell apply` wins. Lists are
+appended and de-duplicated (safe to re-source: no hook or keybinding
+accumulation); records merge deeply.
+
+| Flag                                         | Effect                                                     |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| `--enable` / `--disable`                     | features: `settings keybindings hooks completions`         |
+| `--overrides`                                | record deep-merged last                                    |
+| `--editor`                                   | `buffer_editor`, e.g. `["zed" "--wait"]`                   |
+| `--extra-keybindings/-pwd-hooks/-pre-prompt` | appended; hooks de-duplicated by closure source or `.code` |
+
+The carapace completer is only filled in when none is set and `carapace` is on PATH.
+
+**Opt-in, load by file path** (not in `mod.nu`, so `use lib/mod.nu *` is unchanged):
+`lib/shell/aliases.nu` (core aliases only), `lib/shell/session-guard.nu`
+(config/env drift against a baseline), `lib/shell/op-plugins.nu` (`gh` and `cargo`
+wrappers that drop unresolved `op://` tokens; they shadow the real commands, `^gh` bypasses).
+
+**Stays local**: secrets, PATH, machine env, personal and machine aliases, `~/.secrets`,
+generated vendor output, history. There is no `*.local.nu` mechanism: local
+customization is `--extra-*`, `--overrides`, or code after `shell apply`.
+
+**Constraints**
+
+- `use` is parse-time, so the checkout path is a literal in the caller. Relocating the
+  checkout is not supported; `NU_LIBS_HOME` and `NU_LIB_DIRS` are not used.
+- Vendor scripts are sourced before `config.nu`, so `vendor-init` output takes effect
+  on the next shell.
+- `lib/task/task.nu` exports `kill`, shadowing the builtin (see lib/sys above).
+- Aliases are REPL-only and are not expanded in scripts or `nu -c`; use `def --wrapped`.
+- Rollback is the consumer's: revert the local config commit that adopted `shell apply`.
+
+Encryption helpers live in `lib/data`: `age-encrypt`, `age-decrypt`, `age-keygen-new`,
+`sops-encrypt`, `sops-decrypt` (need `age` and `sops` on PATH; keys are passed by path only).

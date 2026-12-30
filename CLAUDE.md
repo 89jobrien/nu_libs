@@ -32,7 +32,7 @@ lib/
   git/            branch age/cleanup, gone branches, hooks, bump-version, clone-all, gh-open (PR/issue overviews)
   net/            SSH, sockets, remoting, HTTP request, netcat, proxy, SSL
   fs/             tree, file ops, disk, navigation (up/cdpath/autojump/zoxide)
-  data/           typeof, JSON schema, ini, env, number format, base64, indent, expand
+  data/           typeof, JSON schema, ini, env, number format, base64, indent, expand, age/sops wrappers
   ui/             bar, progress meter, completions, aliases (bat/eza), clipboard, notify, rich (rich-table via nu-rich)
   std/            Nu ecosystem: config, init, modules, deps, release tooling, dynamic loading
   shell/          portable shell helpers: mkcd, dirsize, env get/set, sync-direnv, go, klogs
@@ -138,6 +138,21 @@ line. Call `/bin/kill` by absolute path with numeric signals instead; see
 `lib/sys/sys-reap.nu` and the `sys-usage` skill. `lib/sys/validate-load.nu`
 exists to catch this class of regression, which `validate.nu` cannot, because it
 loads by file path.
+
+## lib/shell — shared interactive shell
+
+`shell apply` (`lib/shell/apply.nu`) sets `$env.config` from shared settings, keybindings,
+hooks and completions. Merge order: defaults, shared, `--extra-*`, `--overrides`; the caller's
+own code after it wins. Hook lists are de-duplicated by `hook-key` (closure source, or `.code`
+for record hooks), so re-sourcing never stacks hooks. Two traps in `apply.nu`: a list of
+uniform records describes as `table<...>`, so type checks use `describe --detailed | get type`;
+and `to nuon` needs `--serialize` for closures.
+
+Opt-in modules load by file path and are not in `mod.nu`: `aliases.nu`, `session-guard.nu`,
+`op-plugins.nu`. `op-plugins.nu` shadows `gh` and `cargo`; never re-export it. `vendor-init`
+writes to `$nu.data-dir/vendor/autoload`, which is sourced before `config.nu`, so output applies
+to the next shell. There is no `op-secrets` module and no `*.local.nu` mechanism. Verify the
+live config with `nu -i -e "...; exit"`: `nu -i -c` skips user config.
 
 ## lib/sys — system inspection
 
